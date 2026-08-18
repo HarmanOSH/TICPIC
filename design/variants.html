@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TICPIC — варианты оформления</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    @font-face {
+      font-family: "OCR A BT";
+      src: local("OCR-A BT"), local("OCR A BT"), local("OCR A Extended");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    :root {
+      --canvas: #1c1b19;
+      --ink: #ece8e0;
+      --mute: #9a9488;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      font-family: "DM Sans", system-ui, sans-serif;
+      background:
+        radial-gradient(900px 500px at 10% -10%, #2a241c 0%, transparent 55%),
+        radial-gradient(700px 400px at 100% 0%, #1a2220 0%, transparent 50%),
+        var(--canvas);
+      color: var(--ink);
+    }
+
+    .page {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 36px 28px 80px;
+    }
+
+    .intro h1 {
+      margin: 0 0 8px;
+      font-family: Outfit, sans-serif;
+      font-size: 28px;
+      letter-spacing: -0.03em;
+    }
+    .intro p {
+      margin: 0 0 22px;
+      max-width: 68ch;
+      color: var(--mute);
+      line-height: 1.5;
+    }
+    .intro strong { color: #f2eee6; font-weight: 600; }
+
+    .picks {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+    .pick {
+      appearance: none;
+      text-align: left;
+      cursor: pointer;
+      border: 1px solid #3a372f;
+      background: #141311;
+      color: inherit;
+      border-radius: 14px;
+      padding: 12px 12px 11px;
+      font: inherit;
+    }
+    .pick:hover { border-color: #5a5548; }
+    .pick.is-on {
+      border-color: #d8c9a8;
+      background: #1c1a16;
+    }
+    .pick .swatch {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+    .pick .swatch i {
+      width: 18px; height: 18px;
+      border-radius: 5px;
+      display: block;
+      border: 1px solid rgb(255 255 255 / 0.08);
+    }
+    .pick b {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 3px;
+    }
+    .pick span {
+      display: block;
+      font-size: 11px;
+      line-height: 1.35;
+      color: var(--mute);
+    }
+
+    .stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 28px;
+      align-items: start;
+    }
+    .preview {
+      display: flex;
+      gap: 22px;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 36px 16px 28px;
+      background:
+        linear-gradient(#0000 0 0),
+        repeating-conic-gradient(#262422 0% 25%, #1f1e1c 0% 50%) 0 0 / 18px 18px;
+      border: 1px solid #34312b;
+      border-radius: 20px;
+      min-height: 640px;
+    }
+
+    .note {
+      position: sticky;
+      top: 16px;
+      max-height: calc(100vh - 32px);
+      overflow: auto;
+      border: 1px solid #3a372f;
+      background: #141311;
+      border-radius: 16px;
+      padding: 16px 16px 14px;
+    }
+    .note h2 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+    .note p {
+      margin: 0 0 12px;
+      color: var(--mute);
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+    .note ul {
+      margin: 0;
+      padding: 0 0 0 16px;
+      color: #cfc8ba;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .note li { margin: 0 0 6px; }
+    .note kbd {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11px;
+      color: #ead9b0;
+    }
+    .accents { display: none; margin-top: 14px; }
+    .accents.is-on { display: block; }
+    .accents .lbl {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--mute);
+      margin: 0 0 8px;
+      font-family: "IBM Plex Mono", monospace;
+    }
+    .accent-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .accent-btn {
+      appearance: none;
+      cursor: pointer;
+      border: 1px solid #3a372f;
+      background: #1a1815;
+      color: #ece8e0;
+      border-radius: 10px;
+      padding: 8px 8px 7px;
+      font: 12px/1.2 "DM Sans", sans-serif;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .accent-btn:hover { border-color: #5a5548; }
+    .accent-btn.is-on { border-color: #d8c9a8; }
+    .accent-btn i {
+      width: 14px; height: 14px;
+      border-radius: 4px;
+      flex: none;
+      border: 1px solid rgb(255 255 255 / 0.12);
+    }
+
+    .mixer { margin-top: 12px; padding-top: 12px; border-top: 1px solid #2e2b26; }
+    .mixer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .mixer-head b {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-family: "IBM Plex Mono", monospace;
+      font-weight: 500;
+      color: #d8c9a8;
+    }
+    .ghost-mini {
+      appearance: none;
+      cursor: pointer;
+      border: 1px solid #3a372f;
+      background: transparent;
+      color: #cfc8ba;
+      border-radius: 8px;
+      padding: 5px 8px;
+      font: 11px/1 "DM Sans", sans-serif;
+    }
+    .ghost-mini:hover { border-color: #5a5548; color: #fff; }
+    .toks { display: grid; gap: 5px; margin-bottom: 12px; }
+    .tok {
+      display: grid;
+      grid-template-columns: 28px 1fr 86px;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid #2e2b26;
+      background: #1a1815;
+      border-radius: 10px;
+      padding: 6px 8px;
+      cursor: pointer;
+      color: #ece8e0;
+      font: 12px/1 "DM Sans", sans-serif;
+    }
+    .tok.is-on { border-color: #d8c9a8; }
+    .tok input[type="color"] {
+      width: 28px; height: 22px;
+      padding: 0; border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+    .tok input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+    .tok input[type="color"]::-webkit-color-swatch {
+      border: 1px solid rgb(255 255 255 / 0.12);
+      border-radius: 5px;
+    }
+    .tok .hex {
+      width: 86px;
+      border: 1px solid #3a372f;
+      background: #12110f;
+      color: #ead9b0;
+      border-radius: 6px;
+      font: 11px/1.2 "IBM Plex Mono", monospace;
+      padding: 5px 6px;
+    }
+    .hsl { display: grid; gap: 8px; }
+    .hsl-row { display: grid; gap: 4px; }
+    .hsl-row span {
+      display: flex;
+      justify-content: space-between;
+      font: 10px/1 "IBM Plex Mono", monospace;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--mute);
+    }
+    .hsl input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      border-radius: 99px;
+      outline: none;
+      cursor: grab;
+      border: 1px solid #2e2b26;
+    }
+    .hsl input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2px solid #111;
+      box-shadow: 0 1px 4px rgb(0 0 0 / .4);
+    }
+    #slide-h { background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }
+    .copy-out {
+      margin: 10px 0 0;
+      padding: 8px 10px;
+      background: #0f0e0c;
+      border-radius: 8px;
+      font: 11px/1.45 "IBM Plex Mono", monospace;
+      color: #ead9b0;
+      white-space: pre;
+      overflow: auto;
+    }
+
+    /* ——— window shell ——— */
+    .app {
+      width: 440px;
+      flex: none;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: var(--r-win);
+      padding: 16px 20px 20px;
+      font-family: var(--ui);
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+    .app::after {
+      content: "";
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      opacity: var(--grain, 0);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+      mix-blend-mode: overlay;
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 18px;
+      user-select: none;
+    }
+    .brand { display: flex; align-items: center; gap: 9px; }
+    .mark {
+      width: var(--mark-s, 0);
+      height: var(--mark-s, 0);
+      border-radius: var(--mark-r, 50%);
+      background: var(--rec);
+      box-shadow: 0 0 0 3px var(--rec-ring, transparent);
+      flex: none;
+    }
+    .logo {
+      font-family: var(--display);
+      font-size: var(--logo-s, 22px);
+      font-weight: var(--logo-w, 700);
+      letter-spacing: var(--logo-ls, 0);
+      color: var(--logo);
+      font-style: var(--logo-style, normal);
+      line-height: 1.05;
+      text-transform: var(--logo-case, none);
+      font-synthesis: none;
+    }
+    .tag {
+      margin-top: 3px;
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: var(--tag-ls, 0);
+      text-transform: var(--tag-case, none);
+    }
+    .winbtns { display: flex; gap: 2px; }
+    .ibtn {
+      width: 32px; height: 32px;
+      border: 0; background: transparent;
+      color: var(--muted);
+      border-radius: var(--r-sm);
+      cursor: pointer;
+      font: 14px/1 var(--ui);
+    }
+    .ibtn:hover { background: var(--hover); color: var(--text); }
+
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 8px; }
+    .btn {
+      border: 0;
+      cursor: pointer;
+      font: 600 13px/1.2 var(--ui);
+      padding: 12px 14px;
+      border-radius: var(--r);
+      color: var(--text);
+    }
+    .primary {
+      background: var(--accent);
+      color: var(--on-accent);
+    }
+    .ghost {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: inset 0 0 0 1px var(--line);
+    }
+    .ghost:hover { background: var(--hover); }
+    .wide { width: 100%; margin-bottom: 16px; }
+
+    .lbl {
+      font-size: var(--lbl-s, 12px);
+      color: var(--muted);
+      margin: 0 0 6px;
+      letter-spacing: var(--lbl-ls, 0);
+      text-transform: var(--lbl-case, none);
+      font-family: var(--lbl-font, var(--ui));
+      font-weight: var(--lbl-w, 400);
+    }
+    .field {
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px 0 10px;
+      background: var(--field);
+      border: 1px solid var(--line);
+      border-radius: var(--r-sm);
+      margin-bottom: 14px;
+      color: var(--text);
+      font-size: 13px;
+    }
+    .field .chev {
+      width: 10px; height: 10px;
+      border-right: 1.6px solid var(--muted);
+      border-bottom: 1.6px solid var(--muted);
+      transform: rotate(45deg) translate(-2px, -2px);
+      opacity: .8;
+    }
+
+    .seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 4px;
+      background: var(--seg-bg);
+      border-radius: var(--r);
+      padding: 4px;
+      margin-bottom: 14px;
+      box-shadow: var(--seg-stroke, none);
+    }
+    .q {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      border-radius: calc(var(--r) - 2px);
+      padding: 10px 6px;
+      cursor: pointer;
+      font: inherit;
+    }
+    .q b { display: block; font-size: 13px; font-weight: 600; }
+    .q small { display: block; margin-top: 2px; font-size: 10px; color: var(--muted); }
+    .q.is-on {
+      background: var(--seg-on);
+      color: var(--seg-on-text);
+      box-shadow: var(--seg-on-stroke, none);
+    }
+    .q.is-on small { color: var(--seg-on-mute, var(--muted)); }
+
+    .opts { display: flex; gap: 16px; margin-bottom: 16px; }
+    .chk {
+      display: flex; align-items: center; gap: 8px;
+      cursor: pointer; font-size: 13px; user-select: none;
+    }
+    .chk input { position: absolute; opacity: 0; pointer-events: none; }
+    .box {
+      width: 18px; height: 18px;
+      border-radius: var(--chk-r, 5px);
+      border: 1.5px solid var(--line);
+      background: var(--field);
+      display: grid; place-items: center;
+      flex: none;
+    }
+    .box svg { display: none; stroke: var(--on-accent); }
+    .chk input:checked + .box {
+      background: var(--chk-bg);
+      border-color: var(--chk-line);
+    }
+    .chk input:checked + .box svg { display: block; }
+
+    .pathrow { display: flex; gap: 8px; margin-bottom: 16px; }
+    .path {
+      flex: 1;
+      min-width: 0;
+      background: var(--field);
+      border: 1px solid var(--line);
+      border-radius: var(--r-sm);
+      padding: 10px;
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chg { width: 100px; flex: none; }
+
+    .hots { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .hot { text-align: center; }
+    .hot .lbl { text-align: center; }
+    .hot .btn { width: 100%; font-weight: 500; font-variant-numeric: tabular-nums; }
+
+    /* recorder bar */
+    .bar {
+      width: 84px;
+      padding: 14px 8px;
+      background: var(--bar-bg, var(--field));
+      border: 1px solid var(--line);
+      border-radius: var(--r-bar, 22px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow);
+      font-family: var(--ui);
+    }
+    .timer {
+      font-family: "IBM Plex Mono", Consolas, monospace;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .bar-btn {
+      width: 48px; height: 48px;
+      border: 0;
+      border-radius: var(--r-bar-btn, 14px);
+      background: var(--bar-btn, var(--surface));
+      display: grid; place-items: center;
+      cursor: pointer;
+    }
+    .dot {
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: var(--rec);
+    }
+    .pause { display: flex; gap: 5px; }
+    .pause i { width: 5px; height: 16px; border-radius: 1px; background: var(--text); display: block; }
+    .stop {
+      width: 14px; height: 14px;
+      border-radius: 3px;
+      background: var(--text);
+    }
+
+    /* ——— themes ——— */
+    .t-now {
+      --bg: #0B0D10;
+      --surface: #151922;
+      --field: #12151C;
+      --hover: #1C2230;
+      --line: #2A3140;
+      --text: #E8EDF5;
+      --muted: #8B95A8;
+      --accent: #6EA8FF;
+      --on-accent: #0B0D10;
+      --logo: #6EA8FF;
+      --rec: #FF4D6A;
+      --seg-bg: #12151C;
+      --seg-on: #1C2230;
+      --seg-on-text: #6EA8FF;
+      --chk-bg: #1A2740;
+      --chk-line: #6EA8FF;
+      --r-win: 14px; --r: 12px; --r-sm: 10px;
+      --ui: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+      --display: var(--ui);
+      --shadow: 0 18px 50px rgb(0 0 0 / .45);
+      --mark-s: 0px;
+    }
+
+    .t-rec {
+      --bg: #161310;
+      --surface: #211c18;
+      --field: #1c1815;
+      --hover: #2a241f;
+      --line: #3a322c;
+      --text: #f3ece4;
+      --muted: #a3988c;
+      --accent: #e23b3b;
+      --on-accent: #fff7f4;
+      --logo: #f6efe7;
+      --rec: #e23b3b;
+      --rec-ring: #e23b3b22;
+      --seg-bg: #1c1815;
+      --seg-on: #2a1a18;
+      --seg-on-text: #ffd0c8;
+      --seg-on-mute: #c98980;
+      --chk-bg: #e23b3b;
+      --chk-line: #e23b3b;
+      --r-win: 16px; --r: 12px; --r-sm: 10px;
+      --ui: "DM Sans", sans-serif;
+      --display: Outfit, sans-serif;
+      --logo-s: 23px;
+      --logo-ls: 0.04em;
+      --mark-s: 9px;
+      --shadow: 0 22px 50px rgb(0 0 0 / .5);
+    }
+
+    .t-film {
+      --bg: #1b1610;
+      --surface: #261f16;
+      --field: #221c14;
+      --hover: #32291c;
+      --line: #4a3d28;
+      --text: #f3e6c8;
+      --muted: #b39a6e;
+      --accent: #e2b15a;
+      --on-accent: #2a1f10;
+      --logo: #f2d7a0;
+      --rec: #d24a32;
+      --seg-bg: #221c14;
+      --seg-on: #3a2d1a;
+      --seg-on-text: #f6dba8;
+      --seg-on-mute: #c4a36a;
+      --chk-bg: #e2b15a;
+      --chk-line: #e2b15a;
+      --r-win: 10px; --r: 8px; --r-sm: 7px;
+      --r-bar: 14px; --r-bar-btn: 10px;
+      --ui: "DM Sans", sans-serif;
+      --display: "Instrument Serif", Georgia, serif;
+      --logo-s: 28px;
+      --logo-w: 400;
+      --logo-style: italic;
+      --logo-ls: 0.02em;
+      --tag-ls: 0.08em;
+      --tag-case: uppercase;
+      --lbl-s: 11px;
+      --lbl-ls: 0.08em;
+      --lbl-case: uppercase;
+      --grain: 0.18;
+      --mark-s: 8px;
+      --mark-r: 1px;
+      --shadow: 0 24px 48px rgb(40 24 8 / .45);
+    }
+
+    .t-tool {
+      --bg: #0a0a0a;
+      --surface: #141414;
+      --field: #111;
+      --hover: #1c1c1c;
+      --line: #2d2d2d;
+      --text: #f2f2f0;
+      --muted: #8a8a84;
+      --logo: #f2f2f0;
+      --rec: #e23b3b;
+      --seg-bg: #111;
+      --r-win: 14px; --r: 12px; --r-sm: 10px;
+      --r-bar: 22px; --r-bar-btn: 14px;
+      --chk-r: 5px;
+      --ui: "DM Sans", sans-serif;
+      --display: "IBM Plex Mono", monospace;
+      --logo-s: 18px;
+      --logo-w: 500;
+      --logo-ls: 0.18em;
+      --logo-case: uppercase;
+      --lbl-font: "IBM Plex Mono", monospace;
+      --lbl-s: 10px;
+      --lbl-ls: 0.14em;
+      --lbl-case: uppercase;
+      --lbl-w: 500;
+      --tag-ls: 0.06em;
+      --mark-s: 0;
+      --shadow: 0 16px 40px rgb(0 0 0 / .55);
+    }
+
+    .t-gerka {
+      --bg: #0a0a0a;
+      --surface: #141414;
+      --field: #111;
+      --hover: #1c1c1c;
+      --line: #2d2d2d;
+      --text: #f2f2f0;
+      --muted: #8a8a84;
+      --logo: #f2f2f0;
+      --accent: #ffa91f;
+      --on-accent: #1a1206;
+      --seg-bg: #111;
+      --seg-on: #ffa91f;
+      --seg-on-text: #1a1206;
+      --seg-on-mute: #6a4508;
+      --chk-bg: #ffa91f;
+      --chk-line: #ffa91f;
+      --rec: #FF6F3D;
+      --rec-ring: #FF6F3D33;
+      --r-win: 14px; --r: 12px; --r-sm: 10px;
+      --r-bar: 22px; --r-bar-btn: 14px;
+      --chk-r: 5px;
+      --ui: "DM Sans", sans-serif;
+      --display: "OCR A BT", "OCR-A BT", "OCR A Extended", monospace;
+      --logo-s: 22px;
+      --logo-w: 400;
+      --logo-ls: 0.04em;
+      --logo-case: uppercase;
+      --lbl-font: "IBM Plex Mono", monospace;
+      --lbl-s: 10px;
+      --lbl-ls: 0.14em;
+      --lbl-case: uppercase;
+      --lbl-w: 500;
+      --tag-ls: 0.06em;
+      --mark-s: 9px;
+      --shadow: 0 16px 40px rgb(0 0 0 / .55);
+    }
+
+    .t-tool.accent-bone {
+      --accent: #e8e2d6;
+      --on-accent: #111110;
+      --seg-on: #e8e2d6;
+      --seg-on-text: #111110;
+      --seg-on-mute: #5c574c;
+      --chk-bg: #e8e2d6;
+      --chk-line: #e8e2d6;
+    }
+    .t-tool.accent-amber {
+      --accent: #e0a84a;
+      --on-accent: #1a1408;
+      --seg-on: #e0a84a;
+      --seg-on-text: #1a1408;
+      --seg-on-mute: #5c430f;
+      --chk-bg: #e0a84a;
+      --chk-line: #e0a84a;
+    }
+    .t-tool.accent-signal {
+      --accent: #ff5a1f;
+      --on-accent: #fff6f1;
+      --seg-on: #ff5a1f;
+      --seg-on-text: #fff6f1;
+      --seg-on-mute: #ffd4c4;
+      --chk-bg: #ff5a1f;
+      --chk-line: #ff5a1f;
+    }
+    .t-tool.accent-steel {
+      --accent: #c8cfd6;
+      --on-accent: #111214;
+      --seg-on: #c8cfd6;
+      --seg-on-text: #111214;
+      --seg-on-mute: #4e555c;
+      --chk-bg: #c8cfd6;
+      --chk-line: #c8cfd6;
+    }
+
+    .t-pine {
+      --bg: #3E503C;
+      --surface: #4A5D48;
+      --field: #334630;
+      --hover: #546952;
+      --line: #7F886A;
+      --text: #F3ECDB;
+      --muted: #C5CBB0;
+      --accent: #FF6F3D;
+      --on-accent: #2A140C;
+      --logo: #F3ECDB;
+      --rec: #FF6F3D;
+      --seg-bg: #334630;
+      --seg-on: #FF6F3D;
+      --seg-on-text: #2A140C;
+      --seg-on-mute: #7A2E14;
+      --chk-bg: #FF6F3D;
+      --chk-line: #FF6F3D;
+      --r-win: 14px; --r: 12px; --r-sm: 10px;
+      --r-bar: 22px; --r-bar-btn: 14px;
+      --chk-r: 5px;
+      --ui: "DM Sans", sans-serif;
+      --display: "IBM Plex Mono", monospace;
+      --logo-s: 18px;
+      --logo-w: 500;
+      --logo-ls: 0.18em;
+      --logo-case: uppercase;
+      --lbl-font: "IBM Plex Mono", monospace;
+      --lbl-s: 10px;
+      --lbl-ls: 0.14em;
+      --lbl-case: uppercase;
+      --lbl-w: 500;
+      --tag-ls: 0.06em;
+      --mark-s: 9px;
+      --rec-ring: #FF6F3D33;
+      --shadow: 0 18px 44px rgb(20 28 18 / .5);
+    }
+
+    .t-paper {
+      --bg: #f3efe6;
+      --surface: #fffdf8;
+      --field: #fffdf8;
+      --hover: #e8e1d4;
+      --line: #d8d0c2;
+      --text: #1c1914;
+      --muted: #7a7368;
+      --accent: #171411;
+      --on-accent: #f7f1e6;
+      --logo: #171411;
+      --rec: #e23b3b;
+      --seg-bg: #e8e2d6;
+      --seg-on: #fffdf8;
+      --seg-on-text: #171411;
+      --seg-on-mute: #7a7368;
+      --seg-on-stroke: 0 1px 0 rgb(0 0 0 / .06);
+      --chk-bg: #171411;
+      --chk-line: #171411;
+      --r-win: 18px; --r: 12px; --r-sm: 10px;
+      --ui: "DM Sans", sans-serif;
+      --display: Fraunces, Georgia, serif;
+      --logo-s: 26px;
+      --logo-w: 600;
+      --mark-s: 10px;
+      --shadow: 0 20px 50px rgb(40 30 10 / .18);
+    }
+
+    @media (max-width: 1100px) {
+      .picks { grid-template-columns: 1fr 1fr; }
+      .stage { grid-template-columns: 1fr; }
+      .note { position: static; }
+    }
+    @media (max-width: 640px) {
+      .picks { grid-template-columns: 1fr; }
+      .preview { flex-direction: column; align-items: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="intro">
+      <h1>Постно, потому что всё синее</h1>
+      <p>
+        Компоновка нормальная. «ИИ-проект» выдаёт не сетка, а палитра:
+        тёмно-синий фон + голубой акцент на логотипе, кнопке, качестве, галочке и статусе.
+        Это дефолт Cursor / Linear / ChatGPT. Рекордеру нужен <strong>один чужой цвет</strong>
+        и спокойный нейтральный графит вокруг — не синий на синем.
+      </p>
+    </header>
+
+    <div class="picks" id="picks"></div>
+
+    <div class="stage">
+      <div class="preview" id="preview">
+        <section class="app" id="app">
+          <div class="top">
+            <div>
+              <div class="brand">
+                <i class="mark"></i>
+                <div class="logo">TICPIC</div>
+              </div>
+              <div class="tag">Запись экрана без лишней боли</div>
+            </div>
+            <div class="winbtns">
+              <button class="ibtn" type="button">—</button>
+              <button class="ibtn" type="button">✕</button>
+            </div>
+          </div>
+
+          <div class="row2">
+            <button class="btn primary" type="button" data-cta="region">Выделить область</button>
+            <button class="btn ghost" type="button" data-cta="screen">Этот экран</button>
+          </div>
+          <button class="btn ghost wide" type="button">Прошлая область 1514×1174</button>
+
+          <div class="lbl">Микрофон</div>
+          <div class="field">
+            <span>AI Noise-cancelling Input (ASUS Utility)</span>
+            <i class="chev"></i>
+          </div>
+
+          <div class="lbl">Качество</div>
+          <div class="seg" id="seg">
+            <button class="q" type="button"><b>Быстро</b><small>24 fps · лёгкий файл</small></button>
+            <button class="q is-on" type="button"><b>Норм</b><small>30 fps · баланс</small></button>
+            <button class="q" type="button"><b>Ультра</b><small>60 fps · чёткость</small></button>
+          </div>
+
+          <div class="opts">
+            <label class="chk"><input type="checkbox" checked /><i class="box"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1.5 5.2 4.4 8.2 10.5 1.8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Курсор</label>
+            <label class="chk"><input type="checkbox" /><i class="box"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1.5 5.2 4.4 8.2 10.5 1.8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Копировать в буфер</label>
+          </div>
+
+          <div class="lbl">Папка сохранения</div>
+          <div class="pathrow">
+            <div class="path">C:\Users\Admin\Videos</div>
+            <button class="btn ghost chg" type="button">Изменить</button>
+          </div>
+
+          <div class="lbl">Горячие клавиши — кликни и нажми сочетание</div>
+          <div class="hots">
+            <div class="hot"><div class="lbl">Плей</div><button class="btn ghost" type="button">Ctrl+Q</button></div>
+            <div class="hot"><div class="lbl">Пауза</div><button class="btn ghost" type="button">Ctrl+Alt+P</button></div>
+            <div class="hot"><div class="lbl">Стоп</div><button class="btn ghost" type="button">Ctrl+Alt+S</button></div>
+          </div>
+        </section>
+
+        <aside class="bar" id="bar">
+          <div class="timer">00:00</div>
+          <button class="bar-btn" type="button"><i class="dot"></i></button>
+          <button class="bar-btn" type="button"><span class="pause"><i></i><i></i></span></button>
+          <button class="bar-btn" type="button"><i class="stop"></i></button>
+        </aside>
+      </div>
+
+      <aside class="note" id="note">
+        <div id="note-copy"></div>
+        <div class="accents" id="accents">
+          <div class="lbl">Стартовые акценты</div>
+          <div class="accent-row" id="accent-row"></div>
+        </div>
+        <div class="mixer">
+          <div class="mixer-head">
+            <b>Крутить цвета</b>
+            <button class="ghost-mini" type="button" id="reset-colors">Сброс</button>
+          </div>
+          <div class="toks" id="toks"></div>
+          <div class="hsl">
+            <label class="hsl-row"><span>Hue <i id="h-val">0</i></span><input id="slide-h" type="range" min="0" max="360" /></label>
+            <label class="hsl-row"><span>Sat <i id="s-val">0</i></span><input id="slide-s" type="range" min="0" max="100" /></label>
+            <label class="hsl-row"><span>Light <i id="l-val">0</i></span><input id="slide-l" type="range" min="0" max="100" /></label>
+          </div>
+          <div class="mixer-head" style="margin-top:12px">
+            <b>Палитра</b>
+            <button class="ghost-mini" type="button" id="copy-palette">Копировать</button>
+          </div>
+          <pre class="copy-out" id="palette-out"></pre>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const themes = [
+      {
+        id: "now",
+        cls: "t-now",
+        name: "Сейчас",
+        blurb: "Тот самый ИИ-синий",
+        colors: ["#0B0D10", "#151922", "#6EA8FF", "#8B95A8"],
+        title: "Как сейчас",
+        text: "Честный снимок. Голубой стоит везде, фон холодный navy. Из-за этого окно читается как админка, а не как камера.",
+        points: [
+          "Акцент не должен красить логотип, кнопку и выбранный пресет сразу.",
+          "Синий сам по себе не плохой — плохой он как единственный цвет продукта.",
+          "Оставлять как референс «от чего уходим»."
+        ]
+      },
+      {
+        id: "rec",
+        cls: "t-rec",
+        name: "REC",
+        blurb: "Тёплый графит + красная точка",
+        colors: ["#161310", "#211c18", "#e23b3b", "#f3ece4"],
+        title: "Самый правильный для рекордера",
+        text: "Запись — это красная лампа, не голубой SaaS. Фон чуть коричневый, чтобы не пахло «тёмной темой из шаблона». Цвет появляется только на действии и на rec-точке.",
+        points: [
+          "Логотип белый, не цветной — сразу взрослее.",
+          "Галочка и primary одного красного: иерархия ясная.",
+          "Легко перенести в WPF: поменять 6 кистей в App.xaml."
+        ]
+      },
+      {
+        id: "film",
+        cls: "t-film",
+        name: "Плёнка",
+        blurb: "Янтарь, зерно, камера",
+        colors: ["#1b1610", "#261f16", "#e2b15a", "#d24a32"],
+        title: "Максимально не-ИИ",
+        text: "Серif в слове TICPIC, тёплый янтарный акцент, лёгкое зерно. Выглядит как штука из монтажки, а не как очередной utility-клон.",
+        points: [
+          "Зерно в WPF можно не тащить — уже шрифт и палитра держат характер.",
+          "Красный rec остаётся на точке записи, янтарь — на кнопках.",
+          "Если покажется «слишком кино» — оставить только палитру без серif."
+        ]
+      },
+      {
+        id: "tool",
+        cls: "t-tool",
+        name: "Станок",
+        blurb: "Чёрный, моно, свои радиусы",
+        colors: ["#0a0a0a", "#141414", "#e8e2d6", "#e23b3b"],
+        title: "Станок, без лайма",
+        text: "Чёрный корпус и моно остались, скругления как в приложении. Справа крутите любой цвет — пресеты только стартовая точка.",
+        points: [
+          "Кость — спокойнее всего, как панель прибора.",
+          "Янтарь — теплее, ближе к плёнке, но крой станка.",
+          "Сигнал — оранжевый как лампа на станке, не неон.",
+          "Сталь — холодный металл без голубого SaaS."
+        ]
+      },
+      {
+        id: "gerka",
+        cls: "t-gerka",
+        name: "Герка",
+        blurb: "Станок · сигнал · OCR-A",
+        colors: ["#0a0a0a", "#141414", "#ffa91f", "#FF6F3D"],
+        title: "Герка",
+        text: "Корпус станка, акцент сигнал #ffa91f, слово TICPIC шрифтом OCR A BT, красная rec-точка как в Хвое.",
+        points: []
+      },
+      {
+        id: "pine",
+        cls: "t-pine",
+        name: "Хвоя",
+        blurb: "Лес, крем, коралл",
+        colors: ["#3E503C", "#7F886A", "#F3ECDB", "#FF6F3D"],
+        title: "Ваша палитра",
+        text: "Тёмная хвоя #3E503C, шалфей на обводках, кремовый текст, коралл #FF6F3D на кнопке и rec. Крой станка: моно, капс, свои радиусы.",
+        points: []
+      },
+      {
+        id: "paper",
+        cls: "t-paper",
+        name: "Бумага",
+        blurb: "Светлая, чёрная кнопка",
+        colors: ["#f3efe6", "#fffdf8", "#171411", "#e23b3b"],
+        title: "Выглядит как продукт",
+        text: "Кремовая бумага, чёрный primary, красный только у rec. Среди тёмных ИИ-клонов светлое окно само по себе выделяется.",
+        points: [
+          "На Windows 11 рядом с тёмными приложениями будет заметнее.",
+          "Можно сделать системную тему: светлая днём, REC ночью.",
+          "Главный риск — папка и путь выглядят «формой», не панелью. Лечится плотнее."
+        ]
+      }
+    ];
+
+    const TOKENS = [
+      { key: "accent", label: "Акцент" },
+      { key: "rec", label: "REC" },
+      { key: "bg", label: "Фон" },
+      { key: "surface", label: "Поверхность" },
+      { key: "text", label: "Текст" },
+      { key: "muted", label: "Приглушённый" },
+      { key: "line", label: "Обводка" },
+      { key: "logo", label: "Логотип" }
+    ];
+
+    const accents = [
+      { id: "bone", name: "Кость", color: "#e8e2d6" },
+      { id: "amber", name: "Янтарь", color: "#e0a84a" },
+      { id: "signal", name: "Сигнал", color: "#ff5a1f" },
+      { id: "steel", name: "Сталь", color: "#c8cfd6" }
+    ];
+
+    const picks = document.getElementById("picks");
+    const app = document.getElementById("app");
+    const bar = document.getElementById("bar");
+    const noteCopy = document.getElementById("note-copy");
+    const accentsBox = document.getElementById("accents");
+    const accentRow = document.getElementById("accent-row");
+    const toksEl = document.getElementById("toks");
+    const slideH = document.getElementById("slide-h");
+    const slideS = document.getElementById("slide-s");
+    const slideL = document.getElementById("slide-l");
+    const paletteOut = document.getElementById("palette-out");
+
+    let currentTheme = localStorage.getItem("ticpic-theme") || "gerka";
+    let currentAccent = localStorage.getItem("ticpic-accent") || "bone";
+    let selected = "accent";
+    let palette = {};
+    let syncing = false;
+
+    function clamp(n, a, b) { return Math.min(b, Math.max(a, n)); }
+    function hexToRgb(hex) {
+      hex = String(hex).trim().replace("#", "");
+      if (hex.length === 3) hex = hex.split("").map((c) => c + c).join("");
+      if (hex.length !== 6) return { r: 0, g: 0, b: 0 };
+      const n = parseInt(hex, 16);
+      return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+    }
+    function rgbToHex(r, g, b) {
+      return "#" + [r, g, b].map((v) => clamp(Math.round(v), 0, 255).toString(16).padStart(2, "0")).join("");
+    }
+    function normHex(hex) {
+      const { r, g, b } = hexToRgb(hex);
+      return rgbToHex(r, g, b);
+    }
+    function rgbToHsl({ r, g, b }) {
+      r /= 255; g /= 255; b /= 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      let h = 0, s = 0, l = (max + min) / 2;
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+        else if (max === g) h = (b - r) / d + 2;
+        else h = (r - g) / d + 4;
+        h *= 60;
+      }
+      return { h, s: s * 100, l: l * 100 };
+    }
+    function hslToRgb(h, s, l) {
+      s /= 100; l /= 100;
+      const c = (1 - Math.abs(2 * l - 1)) * s;
+      const x = c * (1 - Math.abs((h / 60) % 2 - 1));
+      const m = l - c / 2;
+      let r = 0, g = 0, b = 0;
+      if (h < 60) [r, g, b] = [c, x, 0];
+      else if (h < 120) [r, g, b] = [x, c, 0];
+      else if (h < 180) [r, g, b] = [0, c, x];
+      else if (h < 240) [r, g, b] = [0, x, c];
+      else if (h < 300) [r, g, b] = [x, 0, c];
+      else [r, g, b] = [c, 0, x];
+      return { r: (r + m) * 255, g: (g + m) * 255, b: (b + m) * 255 };
+    }
+    function hslToHex(h, s, l) {
+      const { r, g, b } = hslToRgb(((h % 360) + 360) % 360, clamp(s, 0, 100), clamp(l, 0, 100));
+      return rgbToHex(r, g, b);
+    }
+    function mix(a, b, t) {
+      const A = hexToRgb(a), B = hexToRgb(b);
+      return rgbToHex(A.r + (B.r - A.r) * t, A.g + (B.g - A.g) * t, A.b + (B.b - A.b) * t);
+    }
+    function lum(hex) {
+      const { r, g, b } = hexToRgb(hex);
+      const f = (v) => {
+        v /= 255;
+        return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+      };
+      return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+    }
+    function onAccent(hex) {
+      return lum(hex) > 0.45 ? "#14110e" : "#fff7f2";
+    }
+    function readToken(name) {
+      return normHex(getComputedStyle(app).getPropertyValue(name) || "#000000");
+    }
+    function clearOverrides() {
+      const keys = [
+        "--accent", "--on-accent", "--seg-on", "--seg-on-text", "--seg-on-mute",
+        "--chk-bg", "--chk-line", "--bg", "--surface", "--text", "--muted",
+        "--line", "--logo", "--rec", "--field", "--hover", "--seg-bg", "--bar-bg", "--bar-btn"
+      ];
+      [app, bar].forEach((el) => keys.forEach((k) => el.style.removeProperty(k)));
+    }
+    function readPalette() {
+      palette = {
+        accent: readToken("--accent"),
+        rec: readToken("--rec"),
+        bg: readToken("--bg"),
+        surface: readToken("--surface"),
+        text: readToken("--text"),
+        muted: readToken("--muted"),
+        line: readToken("--line"),
+        logo: readToken("--logo")
+      };
+    }
+    function paint() {
+      const a = palette.accent;
+      const on = onAccent(a);
+      const vars = {
+        "--accent": a,
+        "--on-accent": on,
+        "--seg-on": a,
+        "--seg-on-text": on,
+        "--seg-on-mute": mix(a, on, 0.45),
+        "--chk-bg": a,
+        "--chk-line": a,
+        "--bg": palette.bg,
+        "--surface": palette.surface,
+        "--text": palette.text,
+        "--muted": palette.muted,
+        "--line": palette.line,
+        "--logo": palette.logo,
+        "--rec": palette.rec,
+        "--field": mix(palette.bg, palette.surface, 0.55),
+        "--hover": mix(palette.surface, palette.text, 0.1),
+        "--seg-bg": mix(palette.bg, palette.surface, 0.55),
+        "--bar-bg": mix(palette.bg, palette.surface, 0.55),
+        "--bar-btn": palette.surface
+      };
+      [app, bar].forEach((el) => {
+        Object.entries(vars).forEach(([k, v]) => el.style.setProperty(k, v));
+      });
+      syncMixer();
+      renderPicks(currentTheme);
+    }
+    function hslCss(h, s, l) {
+      return `hsl(${h} ${s}% ${l}%)`;
+    }
+    function syncMixer() {
+      syncing = true;
+      toksEl.querySelectorAll(".tok").forEach((row) => {
+        const key = row.dataset.key;
+        row.classList.toggle("is-on", key === selected);
+        row.querySelector("input[type=color]").value = palette[key];
+        row.querySelector(".hex").value = palette[key];
+      });
+      const hsl = rgbToHsl(hexToRgb(palette[selected]));
+      slideH.value = Math.round(hsl.h);
+      slideS.value = Math.round(hsl.s);
+      slideL.value = Math.round(hsl.l);
+      document.getElementById("h-val").textContent = Math.round(hsl.h);
+      document.getElementById("s-val").textContent = Math.round(hsl.s);
+      document.getElementById("l-val").textContent = Math.round(hsl.l);
+      slideS.style.background = `linear-gradient(to right, ${hslCss(hsl.h, 0, hsl.l)}, ${hslCss(hsl.h, 100, hsl.l)})`;
+      slideL.style.background = `linear-gradient(to right, #000, ${hslCss(hsl.h, hsl.s, 50)}, #fff)`;
+      paletteOut.textContent = TOKENS.map((t) => `${t.label.padEnd(14)} ${palette[t.key]}`).join("\n");
+      syncing = false;
+    }
+    function setSelectedColor(hex) {
+      palette[selected] = normHex(hex);
+      paint();
+    }
+
+    function renderToks() {
+      toksEl.innerHTML = TOKENS.map((t) => `
+        <div class="tok" data-key="${t.key}">
+          <input type="color" value="#000000" />
+          <span>${t.label}</span>
+          <input class="hex" spellcheck="false" maxlength="7" />
+        </div>
+      `).join("");
+    }
+
+    function renderPicks(active) {
+      picks.innerHTML = themes.map((t) => {
+        const colors = t.id === currentTheme
+          ? [palette.bg || t.colors[0], palette.surface || t.colors[1], palette.accent || t.colors[2], palette.rec || t.colors[3]]
+          : t.colors;
+        return `
+        <button class="pick${t.id === active ? " is-on" : ""}" type="button" data-id="${t.id}">
+          <div class="swatch">${colors.map((c) => `<i style="background:${c}"></i>`).join("")}</div>
+          <b>${t.name}</b>
+          <span>${t.blurb}</span>
+        </button>`;
+      }).join("");
+    }
+
+    function renderAccents() {
+      accentRow.innerHTML = accents.map((a) => `
+        <button class="accent-btn${a.id === currentAccent ? " is-on" : ""}" type="button" data-accent="${a.id}">
+          <i style="background:${a.color}"></i>${a.name}
+        </button>
+      `).join("");
+    }
+
+    function apply(id, keepPalette) {
+      const t = themes.find((x) => x.id === id) || themes[1];
+      currentTheme = t.id;
+      clearOverrides();
+      const extra = t.id === "tool" ? " accent-" + currentAccent : "";
+      app.className = "app " + t.cls + extra;
+      bar.className = "bar " + t.cls + extra;
+      noteCopy.innerHTML = `
+        <h2>${t.title}</h2>
+        <p>${t.text}</p>
+      `;
+      accentsBox.classList.toggle("is-on", t.id === "tool");
+      if (t.id === "tool") renderAccents();
+      if (!keepPalette) {
+        readPalette();
+        selected = "accent";
+      }
+      paint();
+      localStorage.setItem("ticpic-theme", t.id);
+    }
+
+    renderToks();
+
+    picks.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-id]");
+      if (b) apply(b.dataset.id);
+    });
+
+    accentRow.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-accent]");
+      if (!b) return;
+      currentAccent = b.dataset.accent;
+      localStorage.setItem("ticpic-accent", currentAccent);
+      apply("tool");
+    });
+
+    toksEl.addEventListener("pointerdown", (e) => {
+      const row = e.target.closest(".tok");
+      if (!row) return;
+      selected = row.dataset.key;
+      syncMixer();
+    });
+    toksEl.addEventListener("input", (e) => {
+      if (syncing) return;
+      const row = e.target.closest(".tok");
+      if (!row) return;
+      selected = row.dataset.key;
+      if (e.target.type === "color") setSelectedColor(e.target.value);
+      if (e.target.classList.contains("hex") && /^#?[0-9a-fA-F]{6}$/.test(e.target.value.trim())) {
+        const v = e.target.value.trim();
+        setSelectedColor(v.startsWith("#") ? v : "#" + v);
+      }
+    });
+
+    function onSlide() {
+      if (syncing) return;
+      setSelectedColor(hslToHex(+slideH.value, +slideS.value, +slideL.value));
+    }
+    slideH.addEventListener("input", () => {
+      if (syncing) return;
+      const s = +slideS.value < 12 ? 48 : +slideS.value;
+      setSelectedColor(hslToHex(+slideH.value, s, +slideL.value));
+    });
+    slideS.addEventListener("input", onSlide);
+    slideL.addEventListener("input", onSlide);
+
+    document.getElementById("reset-colors").addEventListener("click", () => apply(currentTheme));
+    document.getElementById("copy-palette").addEventListener("click", async () => {
+      const text = paletteOut.textContent;
+      try { await navigator.clipboard.writeText(text); } catch (_) {}
+      const btn = document.getElementById("copy-palette");
+      btn.textContent = "Скопировано";
+      setTimeout(() => { btn.textContent = "Копировать"; }, 1200);
+    });
+
+    document.getElementById("seg").addEventListener("click", (e) => {
+      const q = e.target.closest(".q");
+      if (!q) return;
+      document.querySelectorAll(".q").forEach((el) => el.classList.toggle("is-on", el === q));
+    });
+
+    document.querySelector(".row2").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-cta]");
+      if (!b) return;
+      document.querySelectorAll("[data-cta]").forEach((el) => {
+        el.classList.toggle("primary", el === b);
+        el.classList.toggle("ghost", el !== b);
+      });
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.target.matches("input")) return;
+      const n = Number(e.key);
+      if (n >= 1 && n <= themes.length) apply(themes[n - 1].id);
+    });
+
+    apply("gerka");
+  </script>
+</body>
+</html>

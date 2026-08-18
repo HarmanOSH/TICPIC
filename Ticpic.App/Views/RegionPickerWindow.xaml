@@ -1,0 +1,55 @@
+<Window x:Class="Ticpic.App.Views.RegionPickerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="TICPIC"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ShowInTaskbar="False"
+        Topmost="True"
+        ResizeMode="NoResize"
+        Cursor="Cross"
+        SnapsToDevicePixels="True">
+    <Canvas x:Name="Layer">
+        <Rectangle x:Name="ShadeFull" Fill="#8C0A0A0A"/>
+        <Rectangle x:Name="ShadeTop" Fill="#8C0A0A0A" Visibility="Collapsed"/>
+        <Rectangle x:Name="ShadeBottom" Fill="#8C0A0A0A" Visibility="Collapsed"/>
+        <Rectangle x:Name="ShadeLeft" Fill="#8C0A0A0A" Visibility="Collapsed"/>
+        <Rectangle x:Name="ShadeRight" Fill="#8C0A0A0A" Visibility="Collapsed"/>
+        <Rectangle x:Name="SelRect"
+                   Stroke="#6EA8FF"
+                   StrokeThickness="2"
+                   Fill="Transparent"
+                   Visibility="Collapsed"/>
+        <Border x:Name="CursorBadge"
+                Background="#E6111111"
+                CornerRadius="8"
+                Padding="8,4"
+                IsHitTestVisible="False">
+            <Border.RenderTransform>
+                <TranslateTransform x:Name="BadgeMove"/>
+            </Border.RenderTransform>
+            <TextBlock x:Name="CursorLabel" Foreground="#F2F2F0" FontSize="12"/>
+        </Border>
+        <Border x:Name="SizeBadge"
+                Background="#F06EA8FF"
+                CornerRadius="8"
+                Padding="10,4"
+                Visibility="Collapsed"
+                IsHitTestVisible="False">
+            <Border.RenderTransform>
+                <TranslateTransform x:Name="SizeMove"/>
+            </Border.RenderTransform>
+            <TextBlock x:Name="SizeLabel" Foreground="#0B0D10" FontWeight="SemiBold" FontSize="13"/>
+        </Border>
+        <TextBlock x:Name="Hint"
+                   Text="Выделите область · Esc отмена"
+                   Foreground="#F2F2F0"
+                   FontSize="14"
+                   IsHitTestVisible="False">
+            <TextBlock.Effect>
+                <DropShadowEffect BlurRadius="12" ShadowDepth="0" Color="#000000"/>
+            </TextBlock.Effect>
+        </TextBlock>
+    </Canvas>
+</Window>

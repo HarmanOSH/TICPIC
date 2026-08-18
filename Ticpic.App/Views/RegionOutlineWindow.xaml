@@ -1,0 +1,14 @@
+<Window x:Class="Ticpic.App.Views.RegionOutlineWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="TICPIC outline"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ShowInTaskbar="False"
+        Topmost="True"
+        ResizeMode="NoResize"
+        IsHitTestVisible="False"
+        Focusable="False">
+    <Border BorderBrush="#6EA8FF" BorderThickness="2" Background="Transparent"/>
+</Window>

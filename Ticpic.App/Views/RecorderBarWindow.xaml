@@ -1,0 +1,74 @@
+<Window x:Class="Ticpic.App.Views.RecorderBarWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="TICPIC"
+        Width="84" Height="268"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Topmost="True"
+        Background="Transparent"
+        AllowsTransparency="True"
+        ShowActivated="False">
+    <Window.Resources>
+        <Style x:Key="BarBtn" TargetType="Button">
+            <Setter Property="Width" Value="48"/>
+            <Setter Property="Height" Value="48"/>
+            <Setter Property="Margin" Value="0,4"/>
+            <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{StaticResource BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="14">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource HoverBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.35"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+    <Border Background="{StaticResource FieldBrush}" CornerRadius="22" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+        <Border.RenderTransform>
+            <TranslateTransform x:Name="Slide" X="90"/>
+        </Border.RenderTransform>
+        <DockPanel Margin="8,14">
+            <TextBlock x:Name="TimerText"
+                       DockPanel.Dock="Top"
+                       Text="00:00"
+                       Foreground="{StaticResource MutedBrush}"
+                       FontFamily="Cascadia Mono, Consolas"
+                       FontSize="13"
+                       HorizontalAlignment="Center"
+                       Margin="0,0,0,8"/>
+            <StackPanel VerticalAlignment="Center">
+                <Button x:Name="StartBtn" Style="{StaticResource BarBtn}" Click="Start_Click" ToolTip="Запись">
+                    <Ellipse x:Name="RecDot" Width="18" Height="18" Fill="{StaticResource RecordBrush}"/>
+                </Button>
+                <Button x:Name="PauseBtn" Style="{StaticResource BarBtn}" Click="Pause_Click" ToolTip="Пауза" IsEnabled="False">
+                    <StackPanel Orientation="Horizontal">
+                        <Rectangle Width="5" Height="16" Fill="{StaticResource TextBrush}" RadiusX="1" RadiusY="1"/>
+                        <Rectangle Width="5" Height="16" Fill="{StaticResource TextBrush}" RadiusX="1" RadiusY="1" Margin="5,0,0,0"/>
+                    </StackPanel>
+                </Button>
+                <Button x:Name="StopBtn" Style="{StaticResource BarBtn}" Click="Stop_Click" ToolTip="Стоп">
+                    <Rectangle Width="14" Height="14" RadiusX="3" RadiusY="3" Fill="{StaticResource TextBrush}"/>
+                </Button>
+            </StackPanel>
+        </DockPanel>
+    </Border>
+</Window>

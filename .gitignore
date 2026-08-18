@@ -1,0 +1,13 @@
+bin/
+obj/
+.vs/
+*.user
+*.lnk
+*.log
+tools/ffmpeg/
+publish/
+dist/
+*.mp4
+*.mkv
+.DS_Store
+

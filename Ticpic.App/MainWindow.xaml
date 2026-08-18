@@ -1,0 +1,112 @@
+﻿<Window x:Class="Ticpic.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="TICPIC"
+        Icon="pack://application:,,,/Assets/app.ico"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Width="440" SizeToContent="Height"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize">
+    <Border Background="{StaticResource BgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="14"
+            MouseLeftButtonDown="Drag_MouseDown">
+        <DockPanel Margin="20,16,20,20">
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,18" Background="Transparent">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="—" Width="32" Height="32" Style="{StaticResource IconBtn}" Click="Min_Click"/>
+                    <Button Content="✕" Width="32" Height="32" Style="{StaticResource IconBtn}" Click="Close_Click"/>
+                </StackPanel>
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Grid Width="15" Height="15" Margin="0,0,9,0" VerticalAlignment="Center" IsHitTestVisible="False">
+                            <Ellipse Width="15" Height="15" Fill="{StaticResource RecRingBrush}"/>
+                            <Ellipse Width="9" Height="9" Fill="{StaticResource RecBrush}"
+                                     HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Grid>
+                        <TextBlock Text="TICPIC"
+                                   FontFamily="OCR-A BT, Cascadia Mono, Consolas"
+                                   FontSize="22"
+                                   FontWeight="Normal"
+                                   Foreground="{StaticResource TextBrush}"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <TextBlock Text="Запись экрана без лишней боли"
+                               Foreground="{StaticResource MutedBrush}"
+                               FontSize="12"
+                               Margin="0,3,0,0"/>
+                </StackPanel>
+            </DockPanel>
+
+            <UniformGrid DockPanel.Dock="Top" Columns="2" Margin="0,0,0,8">
+                <Button Content="Выделить область" Style="{StaticResource PrimaryBtn}" Margin="0,0,6,0"
+                        Click="Region_Click" x:Name="RegionBtn"/>
+                <Button Content="Этот экран" Style="{StaticResource GhostBtn}" Margin="6,0,0,0"
+                        Click="Screen_Click" x:Name="ScreenBtn"/>
+            </UniformGrid>
+            <Button x:Name="LastRegionBtn" DockPanel.Dock="Top" Style="{StaticResource GhostBtn}"
+                    Click="LastRegion_Click" Margin="0,0,0,16" Visibility="Collapsed"/>
+
+            <TextBlock DockPanel.Dock="Top" Text="МИКРОФОН" Style="{StaticResource Label}"/>
+            <ComboBox x:Name="MicBox" DockPanel.Dock="Top" Margin="0,0,0,14"
+                      DisplayMemberPath="DisplayName"
+                      SelectionChanged="Mic_Changed"/>
+
+            <TextBlock DockPanel.Dock="Top" Text="КАЧЕСТВО" Style="{StaticResource Label}"/>
+            <Border DockPanel.Dock="Top" Background="{StaticResource FieldBrush}" CornerRadius="12" Margin="0,0,0,14" Padding="4">
+                <UniformGrid Columns="3">
+                    <RadioButton x:Name="QFast" Style="{StaticResource SegBtn}" Content="Быстро" Tag="24 fps · легкий файл" Checked="Quality_Checked"/>
+                    <RadioButton x:Name="QBalanced" Style="{StaticResource SegBtn}" Content="Норм" Tag="30 fps · баланс" IsChecked="True" Checked="Quality_Checked"/>
+                    <RadioButton x:Name="QUltra" Style="{StaticResource SegBtn}" Content="Ультра" Tag="60 fps · чёткость" Checked="Quality_Checked"/>
+                </UniformGrid>
+            </Border>
+
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,16">
+                <CheckBox x:Name="CursorCheck" Content="Курсор" IsChecked="True" Checked="Option_Changed" Unchecked="Option_Changed"/>
+                <CheckBox x:Name="CopyCheck" Content="Копировать в буфер" IsChecked="True" Checked="Option_Changed" Unchecked="Option_Changed"/>
+            </StackPanel>
+
+            <TextBlock DockPanel.Dock="Top" Text="ПАПКА СОХРАНЕНИЯ" Style="{StaticResource Label}"/>
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+                <Button DockPanel.Dock="Right" Content="Изменить" Style="{StaticResource GhostBtn}"
+                        Width="100" Margin="8,0,0,0" Click="Folder_Click"/>
+                <Border Background="{StaticResource FieldBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="10,8">
+                    <TextBlock x:Name="FolderPathText" Foreground="{StaticResource TextBrush}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                </Border>
+            </DockPanel>
+
+            <TextBlock DockPanel.Dock="Top" Text="ГОРЯЧИЕ КЛАВИШИ — КЛИКНИ И НАЖМИ СОЧЕТАНИЕ"
+                       Style="{StaticResource Label}" HorizontalAlignment="Center" TextAlignment="Center"/>
+            <Grid DockPanel.Dock="Top">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="8"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="8"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="ПЛЕЙ" Style="{StaticResource Label}"
+                               HorizontalAlignment="Center" TextAlignment="Center"/>
+                    <Button x:Name="HotPlayBtn" Style="{StaticResource GhostBtn}"
+                            HorizontalContentAlignment="Center" Click="Hotkey_Click" Tag="play"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="ПАУЗА" Style="{StaticResource Label}"
+                               HorizontalAlignment="Center" TextAlignment="Center"/>
+                    <Button x:Name="HotPauseBtn" Style="{StaticResource GhostBtn}"
+                            HorizontalContentAlignment="Center" Click="Hotkey_Click" Tag="pause"/>
+                </StackPanel>
+                <StackPanel Grid.Column="4">
+                    <TextBlock Text="СТОП" Style="{StaticResource Label}"
+                               HorizontalAlignment="Center" TextAlignment="Center"/>
+                    <Button x:Name="HotStopBtn" Style="{StaticResource GhostBtn}"
+                            HorizontalContentAlignment="Center" Click="Hotkey_Click" Tag="stop"/>
+                </StackPanel>
+            </Grid>
+
+            <TextBlock x:Name="StatusText" DockPanel.Dock="Bottom" Text="" Foreground="{StaticResource RecBrush}" FontSize="12"
+                       Visibility="Collapsed" Margin="0,16,0,0"/>
+        </DockPanel>
+    </Border>
+</Window>
