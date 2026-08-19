@@ -216,6 +216,18 @@ public sealed class AppHost : IDisposable
         {
             path = await Recorder.StopAsync();
         }
+        catch (EmptyRecordingException)
+        {
+            Settings.Current.Encoder = EncoderKind.Software;
+            Settings.Save();
+            MessageBox.Show(
+                "Видеокарта не записала кадры. Переключил кодирование на процессор — нажми Старт ещё раз.",
+                "TICPIC",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+            CancelArmed();
+            return;
+        }
         catch (Exception ex)
         {
             MessageBox.Show(ex.Message, "TICPIC", MessageBoxButton.OK, MessageBoxImage.Warning);

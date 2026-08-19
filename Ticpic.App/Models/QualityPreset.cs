@@ -52,3 +52,16 @@ public static class QualityProfiles
         _ => "30 fps · баланс"
     };
 }
+
+public static class EncoderCommand
+{
+    public static string Video(EncoderKind encoder, QualityProfile q) => encoder switch
+    {
+        EncoderKind.Nvenc => $"-c:v h264_nvenc -preset {q.NvencPreset} -tune ll -rc constqp -qp {q.NvencCq} -b:v 0 -rc-lookahead 0",
+        EncoderKind.Amf => $"-c:v h264_amf -usage ultralowlatency -quality {AmfQuality(q)} -rc cqp -qp_i {q.NvencCq} -qp_p {q.NvencCq + 2}",
+        EncoderKind.Qsv => $"-c:v h264_qsv -preset veryfast -global_quality {Math.Clamp(q.Crf - 4, 16, 30)} -look_ahead 0",
+        _ => $"-c:v libx264 -preset {q.SoftwarePreset} -tune zerolatency -crf {q.Crf} -g {q.Fps}"
+    };
+
+    private static string AmfQuality(QualityProfile q) => q.Fps >= 60 ? "speed" : q.Crf >= 26 ? "speed" : "balanced";
+}

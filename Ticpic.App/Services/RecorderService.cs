@@ -99,7 +99,15 @@ public sealed class RecorderService : IDisposable
         _capture = null;
 
         if (_segments.Count == 0)
-            throw new InvalidOperationException("Пустая запись — ничего сохранять. Кодек не записал кадры; на этом ПК нужно кодировать на процессоре.");
+        {
+            if (_activeEncoder != EncoderKind.Software)
+            {
+                _encoders.Disable(_activeEncoder);
+                throw new EmptyRecordingException(_activeEncoder);
+            }
+
+            throw new InvalidOperationException("Пустая запись — ничего сохранять.");
+        }
 
         var output = Path.Combine(_sessionDir!, "final.mp4");
         if (_segments.Count == 1)
@@ -318,7 +326,7 @@ public sealed class RecorderService : IDisposable
             vf.Add($"scale={max}:-2");
         vf.Add("format=yuv420p");
         sb.Append($"-vf \"{string.Join(',', vf)}\" ");
-        sb.Append(VideoArgs(encoder, q));
+        sb.Append(EncoderCommand.Video(encoder, q));
         sb.Append(' ');
 
         if (request.Microphone != null)
@@ -379,16 +387,6 @@ public sealed class RecorderService : IDisposable
 
         return _process is { HasExited: false };
     }
-
-    private static string VideoArgs(EncoderKind encoder, QualityProfile q) => encoder switch
-    {
-        EncoderKind.Nvenc => $"-c:v h264_nvenc -preset {q.NvencPreset} -tune ll -rc constqp -qp {q.NvencCq} -b:v 0 -rc-lookahead 0",
-        EncoderKind.Amf => $"-c:v h264_amf -usage ultralowlatency -quality {AmfQuality(q)} -rc cqp -qp_i {q.NvencCq} -qp_p {q.NvencCq + 2}",
-        EncoderKind.Qsv => $"-c:v h264_qsv -preset veryfast -global_quality {Math.Clamp(q.Crf - 4, 16, 30)} -look_ahead 0",
-        _ => $"-c:v libx264 -preset {q.SoftwarePreset} -tune zerolatency -crf {q.Crf} -g {q.Fps}"
-    };
-
-    private static string AmfQuality(QualityProfile q) => q.Fps >= 60 ? "speed" : q.Crf >= 26 ? "speed" : "balanced";
 
     private void BoostTimer()
     {
@@ -495,4 +493,15 @@ public sealed class RecorderService : IDisposable
         _capture?.Dispose();
         RestoreTimer();
     }
+}
+
+public sealed class EmptyRecordingException : InvalidOperationException
+{
+    public EmptyRecordingException(EncoderKind encoder)
+        : base("Видеокарта не записала кадры. Переключил кодирование на процессор — нажми Старт ещё раз.")
+    {
+        Encoder = encoder;
+    }
+
+    public EncoderKind Encoder { get; }
 }

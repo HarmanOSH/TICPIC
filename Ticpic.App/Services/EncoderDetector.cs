@@ -1,3 +1,6 @@
+using System.Diagnostics;
+using System.IO;
+using System.Text;
 using Ticpic.App.Models;
 
 namespace Ticpic.App.Services;
@@ -36,9 +39,9 @@ public sealed class EncoderDetector
         var outputs = DxgiDisplays.List();
         SessionLog.Write("DXGI outputs: " + string.Join(" | ", outputs.Select(o => $"ad{o.Adapter}/out{o.Index} {o.Name} {o.Left},{o.Top}-{o.Right},{o.Bottom}")));
 
-        Nvenc = Nvenc && await ProbeAsync("h264_nvenc", "-c:v h264_nvenc -preset p1 -tune ll");
-        Amf = Amf && await ProbeAsync("h264_amf", "-c:v h264_amf -usage transcoding -quality speed");
-        Qsv = Qsv && await ProbeAsync("h264_qsv", "-c:v h264_qsv -preset veryfast");
+        Nvenc = Nvenc && await ProbeAsync(EncoderKind.Nvenc);
+        Amf = Amf && await ProbeAsync(EncoderKind.Amf);
+        Qsv = Qsv && await ProbeAsync(EncoderKind.Qsv);
         SessionLog.Write($"encoders nvenc={Nvenc} amf={Amf} qsv={Qsv} best={Best}");
     }
 
@@ -52,19 +55,121 @@ public sealed class EncoderDetector
         return requested;
     }
 
-    private async Task<bool> ProbeAsync(string name, string videoArgs)
+    public void Disable(EncoderKind encoder)
     {
-        var probe = await _ffmpeg.RunAsync(
-            $"-hide_banner -f lavfi -i color=c=black:s=128x72:d=0.3 {videoArgs} -f null -",
-            10000);
-        if (LooksBroken(probe))
+        switch (encoder)
         {
-            SessionLog.Write($"{name} недоступен");
-            return false;
+            case EncoderKind.Nvenc:
+                Nvenc = false;
+                break;
+            case EncoderKind.Amf:
+                Amf = false;
+                break;
+            case EncoderKind.Qsv:
+                Qsv = false;
+                break;
         }
 
-        SessionLog.Write($"{name} ок");
-        return true;
+        SessionLog.Write($"encoder {encoder} отключён, дальше {Best}");
+    }
+
+    private async Task<bool> ProbeAsync(EncoderKind encoder)
+    {
+        var q = QualityProfiles.Get(QualityPreset.Balanced);
+        const int width = 160;
+        const int height = 90;
+        const int frames = 12;
+        var tmp = Path.Combine(Path.GetTempPath(), $"ticpic-probe-{encoder}-{Guid.NewGuid():N}.mp4");
+        var args =
+            $"-hide_banner -y -f rawvideo -pix_fmt bgra -video_size {width}x{height} -framerate 30 -i pipe:0 " +
+            $"-vf format=yuv420p {EncoderCommand.Video(encoder, q)} -an -frames:v {frames} \"{tmp}\"";
+
+        try
+        {
+            var psi = new ProcessStartInfo
+            {
+                FileName = _ffmpeg.ExePath!,
+                Arguments = args,
+                UseShellExecute = false,
+                RedirectStandardInput = true,
+                RedirectStandardError = true,
+                RedirectStandardOutput = true,
+                CreateNoWindow = true,
+                StandardErrorEncoding = Encoding.UTF8,
+                StandardOutputEncoding = Encoding.UTF8
+            };
+            psi.Environment["AV_LOG_FORCE_NOCOLOR"] = "1";
+
+            using var proc = Process.Start(psi) ?? throw new InvalidOperationException("Не удалось запустить FFmpeg");
+            var errTask = proc.StandardError.ReadToEndAsync();
+            var frame = OpaqueFrame(width, height);
+            try
+            {
+                var stream = proc.StandardInput.BaseStream;
+                for (var i = 0; i < frames && !proc.HasExited; i++)
+                    stream.Write(frame, 0, frame.Length);
+                proc.StandardInput.Close();
+            }
+            catch
+            {
+                try { proc.Kill(true); } catch { /* ignore */ }
+            }
+
+            if (!await WaitAsync(proc, 8000))
+            {
+                try { proc.Kill(true); } catch { /* ignore */ }
+                SessionLog.Write($"{encoder} недоступен (таймаут)");
+                return false;
+            }
+
+            var err = await errTask;
+            var size = File.Exists(tmp) ? new FileInfo(tmp).Length : 0;
+            if (LooksBroken(err) || size < 2048)
+            {
+                SessionLog.Write($"{encoder} недоступен ({size} байт)");
+                return false;
+            }
+
+            SessionLog.Write($"{encoder} ок ({size} байт)");
+            return true;
+        }
+        catch (Exception ex)
+        {
+            SessionLog.Write($"{encoder} недоступен: {ex.Message}");
+            return false;
+        }
+        finally
+        {
+            try { File.Delete(tmp); } catch { /* ignore */ }
+        }
+    }
+
+    private static byte[] OpaqueFrame(int width, int height)
+    {
+        var frame = new byte[width * height * 4];
+        for (var i = 0; i < frame.Length; i += 4)
+        {
+            frame[i] = 16;
+            frame[i + 1] = 16;
+            frame[i + 2] = 16;
+            frame[i + 3] = 255;
+        }
+
+        return frame;
+    }
+
+    private static async Task<bool> WaitAsync(Process proc, int ms)
+    {
+        try
+        {
+            using var cts = new CancellationTokenSource(ms);
+            await proc.WaitForExitAsync(cts.Token);
+            return true;
+        }
+        catch (OperationCanceledException)
+        {
+            return false;
+        }
     }
 
     internal static bool LooksBroken(string err) =>
@@ -78,5 +183,9 @@ public sealed class EncoderDetector
         || err.Contains("Cannot load amfrt", StringComparison.OrdinalIgnoreCase)
         || err.Contains("Error initializing a MFX session", StringComparison.OrdinalIgnoreCase)
         || err.Contains("Failed to create a Direct3D", StringComparison.OrdinalIgnoreCase)
-        || err.Contains("Device creation failed", StringComparison.OrdinalIgnoreCase);
+        || err.Contains("Device creation failed", StringComparison.OrdinalIgnoreCase)
+        || err.Contains("CreateComponent failed", StringComparison.OrdinalIgnoreCase)
+        || err.Contains("No capable devices found", StringComparison.OrdinalIgnoreCase)
+        || err.Contains("not supported by the device", StringComparison.OrdinalIgnoreCase)
+        || err.Contains("Error while opening encoder", StringComparison.OrdinalIgnoreCase);
 }
