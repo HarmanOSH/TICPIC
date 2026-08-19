@@ -76,13 +76,13 @@ public sealed class EncoderDetector
     private async Task<bool> ProbeAsync(EncoderKind encoder)
     {
         var q = QualityProfiles.Get(QualityPreset.Balanced);
-        const int width = 160;
-        const int height = 90;
-        const int frames = 12;
+        const int width = 640;
+        const int height = 360;
+        const int frames = 15;
         var tmp = Path.Combine(Path.GetTempPath(), $"ticpic-probe-{encoder}-{Guid.NewGuid():N}.mp4");
         var args =
             $"-hide_banner -y -f rawvideo -pix_fmt bgra -video_size {width}x{height} -framerate 30 -i pipe:0 " +
-            $"-vf format=yuv420p {EncoderCommand.Video(encoder, q)} -an -frames:v {frames} \"{tmp}\"";
+            $"-vf format=yuv420p {EncoderCommand.Video(encoder, q)} -an -movflags +frag_keyframe+empty_moov \"{tmp}\"";
 
         try
         {
@@ -102,12 +102,14 @@ public sealed class EncoderDetector
 
             using var proc = Process.Start(psi) ?? throw new InvalidOperationException("Не удалось запустить FFmpeg");
             var errTask = proc.StandardError.ReadToEndAsync();
+            await Task.Delay(250);
             var frame = OpaqueFrame(width, height);
             try
             {
                 var stream = proc.StandardInput.BaseStream;
                 for (var i = 0; i < frames && !proc.HasExited; i++)
                     stream.Write(frame, 0, frame.Length);
+                stream.Flush();
                 proc.StandardInput.Close();
             }
             catch
@@ -124,9 +126,11 @@ public sealed class EncoderDetector
 
             var err = await errTask;
             var size = File.Exists(tmp) ? new FileInfo(tmp).Length : 0;
-            if (LooksBroken(err) || size < 2048)
+            if (LooksBroken(err) || proc.ExitCode != 0 || size < 512)
             {
-                SessionLog.Write($"{encoder} недоступен ({size} байт)");
+                SessionLog.Write($"{encoder} недоступен ({size} байт, code={proc.ExitCode})");
+                if (!string.IsNullOrWhiteSpace(err))
+                    SessionLog.Write(TrimProbe(err));
                 return false;
             }
 
@@ -188,4 +192,13 @@ public sealed class EncoderDetector
         || err.Contains("No capable devices found", StringComparison.OrdinalIgnoreCase)
         || err.Contains("not supported by the device", StringComparison.OrdinalIgnoreCase)
         || err.Contains("Error while opening encoder", StringComparison.OrdinalIgnoreCase);
+
+    private static string TrimProbe(string err)
+    {
+        var lines = err.Split('\n')
+            .Select(l => l.Trim())
+            .Where(l => l.Length > 0)
+            .TakeLast(8);
+        return string.Join('\n', lines);
+    }
 }

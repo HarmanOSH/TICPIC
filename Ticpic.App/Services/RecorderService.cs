@@ -90,6 +90,9 @@ public sealed class RecorderService : IDisposable
 
     public async Task<string> StopAsync()
     {
+        if (State == RecorderState.Idle)
+            throw new InvalidOperationException("Запись уже остановлена.");
+
         if (State == RecorderState.Recording)
             await StopSegmentAsync();
 
@@ -98,8 +101,14 @@ public sealed class RecorderService : IDisposable
         _capture?.Dispose();
         _capture = null;
 
+        if (_sessionDir == null)
+            throw new InvalidOperationException("Сессия записи уже закрыта.");
+
         if (_segments.Count == 0)
         {
+            if (_writtenFrames > 15)
+                throw new InvalidOperationException("Запись оборвалась при сохранении. Нажми Старт и запиши ещё раз.");
+
             if (_activeEncoder != EncoderKind.Software)
             {
                 _encoders.Disable(_activeEncoder);
@@ -109,10 +118,10 @@ public sealed class RecorderService : IDisposable
             throw new InvalidOperationException("Пустая запись — ничего сохранять.");
         }
 
-        var output = Path.Combine(_sessionDir!, "final.mp4");
+        var output = Path.Combine(_sessionDir, "final.mp4");
         if (_segments.Count == 1)
         {
-            File.Copy(_segments[0], output, true);
+            await RemuxAsync(_segments[0], output);
             return output;
         }
 
@@ -191,7 +200,7 @@ public sealed class RecorderService : IDisposable
                 catch { /* ignore */ }
             }
 
-            var exited = await WaitAsync(proc, 8000);
+            var exited = await WaitAsync(proc, 2500);
             if (!exited)
             {
                 proc.Kill(true);
@@ -211,7 +220,10 @@ public sealed class RecorderService : IDisposable
 
         proc.Dispose();
 
-        var last = Path.Combine(_sessionDir!, $"seg_{_segments.Count:00}.mp4");
+        if (string.IsNullOrWhiteSpace(_sessionDir))
+            return;
+
+        var last = Path.Combine(_sessionDir, $"seg_{_segments.Count:00}.mp4");
         if (File.Exists(last) && new FileInfo(last).Length > 1024)
             _segments.Add(last);
         else
@@ -275,6 +287,21 @@ public sealed class RecorderService : IDisposable
         }
     }
 
+    private async Task RemuxAsync(string input, string output)
+    {
+        var args = $"-y -i \"{input}\" -c copy -movflags +faststart \"{output}\"";
+        var proc = StartProcess(args);
+        PumpStderr(proc);
+        await WaitAsync(proc, 30000);
+        await DrainStderrAsync();
+        proc.Dispose();
+
+        if (File.Exists(output) && new FileInfo(output).Length > 1024)
+            return;
+
+        File.Copy(input, output, true);
+    }
+
     private async Task ConcatAsync(string output)
     {
         var listPath = Path.Combine(_sessionDir!, "concat.txt");
@@ -317,7 +344,7 @@ public sealed class RecorderService : IDisposable
 
         if (request.Microphone != null)
         {
-            sb.Append("-f dshow -thread_queue_size 64 -audio_buffer_size 80 -use_wallclock_as_timestamps 1 ");
+            sb.Append("-f dshow -thread_queue_size 64 -audio_buffer_size 80 ");
             sb.Append($"-i audio=\"{Escape(request.Microphone.FfmpegInput)}\" ");
         }
 
@@ -330,10 +357,11 @@ public sealed class RecorderService : IDisposable
         sb.Append(' ');
 
         if (request.Microphone != null)
-            sb.Append("-af aresample=async=1:first_pts=0 -c:a aac -b:a 160k -ac 2 ");
+            sb.Append("-af aresample=async=1:first_pts=0 -c:a aac -b:a 160k -ac 2 -shortest ");
         else
             sb.Append("-an ");
 
+        sb.Append("-movflags +frag_keyframe+empty_moov ");
         sb.Append($"\"{output}\"");
         return sb.ToString();
     }

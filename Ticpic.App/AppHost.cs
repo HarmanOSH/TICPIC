@@ -43,6 +43,7 @@ public sealed class AppHost : IDisposable
     private System.Drawing.Icon? _trayIcon;
     private bool _exit;
     private bool _picking;
+    private bool _stopping;
     private HwndSource? _hwndSource;
 
     private static readonly Color IdleColor = Color.FromRgb(110, 168, 255);
@@ -205,45 +206,59 @@ public sealed class AppHost : IDisposable
 
     public async Task StopAsync()
     {
-        if (Recorder.State == RecorderState.Idle && _bar != null)
-        {
-            CancelArmed();
+        if (_stopping)
             return;
-        }
-
-        string path;
+        _stopping = true;
         try
         {
-            path = await Recorder.StopAsync();
-        }
-        catch (EmptyRecordingException)
-        {
-            Settings.Current.Encoder = EncoderKind.Software;
-            Settings.Save();
-            MessageBox.Show(
-                "Видеокарта не записала кадры. Переключил кодирование на процессор — нажми Старт ещё раз.",
-                "TICPIC",
-                MessageBoxButton.OK,
-                MessageBoxImage.Warning);
-            CancelArmed();
-            return;
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show(ex.Message, "TICPIC", MessageBoxButton.OK, MessageBoxImage.Warning);
-            CancelArmed();
-            return;
-        }
+            if (Recorder.State == RecorderState.Idle && _bar != null)
+            {
+                CancelArmed();
+                return;
+            }
 
-        DismissStage();
-        var save = new SaveWindow(this, path);
-        save.Closed += (_, _) =>
+            if (Recorder.State == RecorderState.Idle)
+                return;
+
+            string path;
+            try
+            {
+                path = await Recorder.StopAsync();
+            }
+            catch (EmptyRecordingException)
+            {
+                Settings.Current.Encoder = EncoderKind.Software;
+                Settings.Save();
+                MessageBox.Show(
+                    "Видеокарта не записала кадры. Переключил кодирование на процессор — нажми Старт ещё раз.",
+                    "TICPIC",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                CancelArmed();
+                return;
+            }
+            catch (Exception ex)
+            {
+                SessionLog.Write(ex.ToString());
+                MessageBox.Show(ex.Message, "TICPIC", MessageBoxButton.OK, MessageBoxImage.Warning);
+                CancelArmed();
+                return;
+            }
+
+            DismissStage();
+            var save = new SaveWindow(this, path);
+            save.Closed += (_, _) =>
+            {
+                Main?.RefreshLastRegion();
+                Main?.Show();
+            };
+            save.Show();
+            save.Activate();
+        }
+        finally
         {
-            Main?.RefreshLastRegion();
-            Main?.Show();
-        };
-        save.Show();
-        save.Activate();
+            _stopping = false;
+        }
     }
 
     public void CancelArmed()
