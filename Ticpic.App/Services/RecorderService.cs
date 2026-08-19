@@ -99,7 +99,7 @@ public sealed class RecorderService : IDisposable
         _capture = null;
 
         if (_segments.Count == 0)
-            throw new InvalidOperationException("Пустая запись — ничего сохранять");
+            throw new InvalidOperationException("Пустая запись — ничего сохранять. Кодек не записал кадры; на этом ПК нужно кодировать на процессоре.");
 
         var output = Path.Combine(_sessionDir!, "final.mp4");
         if (_segments.Count == 1)
@@ -141,37 +141,10 @@ public sealed class RecorderService : IDisposable
             throw new InvalidOperationException("FFmpeg не готов");
 
         var path = Path.Combine(_sessionDir!, $"seg_{_segments.Count:00}.mp4");
-        var args = BuildArgs(_request, path, _activeEncoder);
-        Log?.Invoke("ffmpeg " + args);
-
-        _process = StartProcess(args);
-        PumpStderr(_process);
-        await Task.Delay(350);
-        if (_process.HasExited)
-        {
-            await DrainStderrAsync();
-            var err = _stderr.ToString();
-            Log?.Invoke(err);
-            if (_activeEncoder != EncoderKind.Software && LooksLikeEncoderFail(err))
-            {
-                Log?.Invoke("Железо не потянуло, переключаюсь на CPU");
-                _activeEncoder = EncoderKind.Software;
-                args = BuildArgs(_request, path, _activeEncoder);
-                Log?.Invoke("ffmpeg " + args);
-                _process = StartProcess(args);
-                PumpStderr(_process);
-                await Task.Delay(350);
-            }
-
-            if (_process.HasExited)
-            {
-                await DrainStderrAsync();
-                throw new InvalidOperationException("FFmpeg не запустился:\n" + TrimError(_stderr.ToString()));
-            }
-        }
+        await StartFfmpegAsync(path);
 
         _pumpCts = new CancellationTokenSource();
-        var proc = _process;
+        var proc = _process ?? throw new InvalidOperationException("FFmpeg не запустился");
         var capture = _capture;
         var includeCursor = _request.IncludeCursor;
         var fps = QualityProfiles.Get(_request.Quality).Fps;
@@ -233,6 +206,8 @@ public sealed class RecorderService : IDisposable
         var last = Path.Combine(_sessionDir!, $"seg_{_segments.Count:00}.mp4");
         if (File.Exists(last) && new FileInfo(last).Length > 1024)
             _segments.Add(last);
+        else
+            Log?.Invoke($"сегмент пустой ({(File.Exists(last) ? new FileInfo(last).Length : 0)} байт)");
     }
 
     private void PumpFrames(
@@ -347,7 +322,7 @@ public sealed class RecorderService : IDisposable
         sb.Append(' ');
 
         if (request.Microphone != null)
-            sb.Append("-af aresample=async=1:first_pts=0 -c:a aac -b:a 160k -ac 2 -shortest ");
+            sb.Append("-af aresample=async=1:first_pts=0 -c:a aac -b:a 160k -ac 2 ");
         else
             sb.Append("-an ");
 
@@ -355,10 +330,55 @@ public sealed class RecorderService : IDisposable
         return sb.ToString();
     }
 
-    private static bool LooksLikeEncoderFail(string err) =>
-        err.Contains("opening encoder", StringComparison.OrdinalIgnoreCase)
-        || err.Contains("does not support", StringComparison.OrdinalIgnoreCase)
-        || err.Contains("Function not implemented", StringComparison.OrdinalIgnoreCase);
+    private async Task StartFfmpegAsync(string path)
+    {
+        if (!await TryStartEncoderAsync(path, _activeEncoder) && _activeEncoder != EncoderKind.Software)
+        {
+            Log?.Invoke("Железо не потянуло, переключаюсь на CPU");
+            _activeEncoder = EncoderKind.Software;
+            await TryStartEncoderAsync(path, _activeEncoder);
+        }
+
+        if (_process == null || _process.HasExited)
+        {
+            await DrainStderrAsync();
+            throw new InvalidOperationException("FFmpeg не запустился:\n" + TrimError(_stderr.ToString()));
+        }
+    }
+
+    private async Task<bool> TryStartEncoderAsync(string path, EncoderKind encoder)
+    {
+        try { _process?.Kill(true); } catch { /* ignore */ }
+        _process = null;
+        var args = BuildArgs(_request!, path, encoder);
+        Log?.Invoke("ffmpeg " + args);
+        _process = StartProcess(args);
+        PumpStderr(_process);
+        if (await WaitEncoderReadyAsync())
+            return true;
+        await DrainStderrAsync();
+        Log?.Invoke(_stderr.ToString());
+        return false;
+    }
+
+    private async Task<bool> WaitEncoderReadyAsync()
+    {
+        for (var i = 0; i < 8; i++)
+        {
+            await Task.Delay(120);
+            if (_process == null)
+                return false;
+            if (_process.HasExited)
+                return false;
+            if (EncoderDetector.LooksBroken(_stderr.ToString()))
+            {
+                try { _process.Kill(true); } catch { /* ignore */ }
+                return false;
+            }
+        }
+
+        return _process is { HasExited: false };
+    }
 
     private static string VideoArgs(EncoderKind encoder, QualityProfile q) => encoder switch
     {

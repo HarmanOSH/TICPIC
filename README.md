@@ -23,7 +23,7 @@
 
 ## Установка
 
-Скачай `TICPIC-Setup-1.0.0.exe` из [Releases](https://github.com/HarmanOSH/TICPIC/releases) и запусти. Ставится без прав администратора в `%LocalAppData%\Programs\TICPIC`.
+Скачай `TICPIC-Setup-1.0.1.exe` из [Releases](https://github.com/HarmanOSH/TICPIC/releases) и запусти. Ставится без прав администратора в `%LocalAppData%\Programs\TICPIC`.
 
 Windows может написать «неизвестный издатель» — установщик не подписан платным сертификатом. **Подробнее → Выполнить в любом случае**.
 
