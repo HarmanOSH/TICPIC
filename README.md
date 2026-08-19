@@ -23,13 +23,11 @@
 
 ## Установка
 
-Скачай `TICPIC-Setup-1.0.1.exe` из [Releases](https://github.com/HarmanOSH/TICPIC/releases) и запусти. Ставится без прав администратора в `%LocalAppData%\Programs\TICPIC`.
+Скачай `TICPIC-Setup-1.0.2.exe` из [Releases](https://github.com/HarmanOSH/TICPIC/releases) и запусти. Ставится без прав администратора в `%LocalAppData%\Programs\TICPIC`.
 
 Windows может написать «неизвестный издатель» — установщик не подписан платным сертификатом. **Подробнее → Выполнить в любом случае**.
 
 Системные требования: Windows 10 (1809+) / 11, 64-bit.
-
-При первом запуске в `%LocalAppData%\TICPIC\ffmpeg\` качается FFmpeg essentials (~100 МБ архив, на диске ~196 МБ).
 
 ## Как пользоваться
 

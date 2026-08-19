@@ -38,6 +38,9 @@ if (-not (Test-Path $exe)) {
     throw "Publish folder is missing TICPIC.exe"
 }
 
+Write-Host "Bundling FFmpeg..."
+& (Join-Path $PSScriptRoot "bundle-ffmpeg.ps1") -DestinationDir $publish
+
 Write-Host "Compiling installer with $iscc ..."
 & $iscc $iss
 if ($LASTEXITCODE -ne 0) {

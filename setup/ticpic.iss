@@ -2,7 +2,7 @@
 #include "identity.iss"
 
 #define MyAppName "TICPIC"
-#define MyAppVersion "1.0.1"
+#define MyAppVersion "1.0.2"
 #define MyAppExeName "TICPIC.exe"
 
 [Setup]
@@ -74,7 +74,7 @@ begin
   begin
     if DirExists(GetUserDataDir()) then
     begin
-      if MsgBox('Удалить настройки и скачанный FFmpeg из папки %LocalAppData%\TICPIC?', mbConfirmation, MB_YESNO) = IDYES then
+      if MsgBox('Удалить настройки и кэш из папки %LocalAppData%\TICPIC?', mbConfirmation, MB_YESNO) = IDYES then
         DelTree(GetUserDataDir(), True, True, True);
     end;
   end;
