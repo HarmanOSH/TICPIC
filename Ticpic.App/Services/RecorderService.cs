@@ -341,11 +341,11 @@ public sealed class RecorderService : IDisposable
         sb.Append("-use_wallclock_as_timestamps 1 ");
         sb.Append("-f rawvideo -pix_fmt bgra ");
         sb.Append(CultureInfo.InvariantCulture, $"-video_size {width}x{height} -framerate {q.Fps} ");
-        sb.Append("-thread_queue_size 1024 -i pipe:0 ");
+        sb.Append("-i pipe:0 ");
 
         if (request.Microphone != null)
         {
-            sb.Append("-f dshow -thread_queue_size 1024 -audio_buffer_size 50 ");
+            sb.Append("-f dshow -audio_buffer_size 50 ");
             sb.Append($"-i audio=\"{Escape(request.Microphone.FfmpegInput)}\" ");
         }
 

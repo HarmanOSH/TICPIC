@@ -2,7 +2,7 @@
 #include "identity.iss"
 
 #define MyAppName "TICPIC"
-#define MyAppVersion "1.0.6"
+#define MyAppVersion "1.0.7"
 #define MyAppExeName "TICPIC.exe"
 
 [Setup]
