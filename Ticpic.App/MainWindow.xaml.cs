@@ -116,9 +116,11 @@ public partial class MainWindow : Window
         MicBox.ItemsSource = items;
 
         var saved = _host.Settings.Current.MicrophoneId;
-        var match = items.FirstOrDefault(d => !string.IsNullOrEmpty(saved) && d.FfmpegInput == saved)
-            ?? items.FirstOrDefault(d => d.FfmpegInput != "")
-            ?? items[0];
+        AudioDeviceInfo match;
+        if (saved == null)
+            match = items.FirstOrDefault(d => d.FfmpegInput != "") ?? none;
+        else
+            match = items.FirstOrDefault(d => d.FfmpegInput == saved) ?? none;
         MicBox.SelectedItem = match;
     }
 
@@ -147,12 +149,9 @@ public partial class MainWindow : Window
 
     private void Mic_Changed(object sender, SelectionChangedEventArgs e)
     {
-        if (_suppressSave)
+        if (_suppressSave || MicBox.SelectedItem is not AudioDeviceInfo selected)
             return;
-        if (SelectedMicrophone == null && MicBox.SelectedItem is AudioDeviceInfo empty)
-            _host.Settings.Current.MicrophoneId = empty.FfmpegInput;
-        else
-            _host.Settings.Current.MicrophoneId = SelectedMicrophone?.FfmpegInput;
+        _host.Settings.Current.MicrophoneId = selected.FfmpegInput;
         _host.Settings.Save();
     }
 
