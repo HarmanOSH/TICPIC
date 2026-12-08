@@ -159,15 +159,6 @@ public sealed class RecorderService : IDisposable
 
         var path = Path.Combine(_sessionDir!, $"seg_{_segments.Count:00}.mp4");
         await StartFfmpegAsync(path);
-
-        _pumpCts = new CancellationTokenSource();
-        var proc = _process ?? throw new InvalidOperationException("FFmpeg не запустился");
-        var capture = _capture;
-        var includeCursor = _request.IncludeCursor;
-        var fps = QualityProfiles.Get(_request.Quality).Fps;
-        _writtenFrames = 0;
-        _uniqueFrames = 0;
-        _pumpTask = Task.Run(() => PumpFrames(proc, capture, includeCursor, fps, _pumpCts.Token));
         SetState(RecorderState.Recording);
     }
 
@@ -248,14 +239,23 @@ public sealed class RecorderService : IDisposable
             while (!token.IsCancellationRequested && !proc.HasExited)
             {
                 var now = Stopwatch.GetTimestamp();
-                while (now < next && !token.IsCancellationRequested)
+                if (now < next)
                 {
-                    if (capture.TryUpdate(1))
-                        unique++;
-                    now = Stopwatch.GetTimestamp();
-                    var remainMs = (next - now) * 1000 / Stopwatch.Frequency;
-                    if (remainMs > 2)
-                        Thread.Sleep(1);
+                    while (now < next && !token.IsCancellationRequested)
+                    {
+                        if (capture.TryUpdate(1))
+                            unique++;
+                        now = Stopwatch.GetTimestamp();
+                        var remainMs = (next - now) * 1000 / Stopwatch.Frequency;
+                        if (remainMs > 2)
+                            Thread.Sleep(1);
+                    }
+                }
+                else if (now - next > ticksPerFrame)
+                {
+                    // Encoder fell behind. Skip the missed slots instead of
+                    // bursting frames, which would play faster than the audio.
+                    next = now;
                 }
 
                 if (token.IsCancellationRequested || proc.HasExited)
@@ -337,14 +337,15 @@ public sealed class RecorderService : IDisposable
         var width = _capture!.Width;
         var height = _capture.Height;
         var sb = new StringBuilder();
-        sb.Append("-y -fflags +genpts ");
+        sb.Append("-y ");
+        sb.Append("-use_wallclock_as_timestamps 1 ");
         sb.Append("-f rawvideo -pix_fmt bgra ");
         sb.Append(CultureInfo.InvariantCulture, $"-video_size {width}x{height} -framerate {q.Fps} ");
-        sb.Append("-thread_queue_size 64 -i pipe:0 ");
+        sb.Append("-thread_queue_size 1024 -i pipe:0 ");
 
         if (request.Microphone != null)
         {
-            sb.Append("-f dshow -thread_queue_size 64 -audio_buffer_size 80 ");
+            sb.Append("-f dshow -thread_queue_size 1024 -audio_buffer_size 50 ");
             sb.Append($"-i audio=\"{Escape(request.Microphone.FfmpegInput)}\" ");
         }
 
@@ -352,12 +353,14 @@ public sealed class RecorderService : IDisposable
         if (q.MaxWidth is int max && width > max)
             vf.Add($"scale={max}:-2");
         vf.Add("format=yuv420p");
+        vf.Add("setpts=PTS-STARTPTS");
+        vf.Add($"fps={q.Fps}");
         sb.Append($"-vf \"{string.Join(',', vf)}\" ");
         sb.Append(EncoderCommand.Video(encoder, q));
         sb.Append(' ');
 
         if (request.Microphone != null)
-            sb.Append("-af aresample=async=1:first_pts=0 -c:a aac -b:a 160k -ac 2 -shortest ");
+            sb.Append("-af aresample=async=1000:first_pts=0 -c:a aac -b:a 160k -ac 2 -shortest ");
         else
             sb.Append("-an ");
 
@@ -384,17 +387,44 @@ public sealed class RecorderService : IDisposable
 
     private async Task<bool> TryStartEncoderAsync(string path, EncoderKind encoder)
     {
+        await StopPumpAsync();
         try { _process?.Kill(true); } catch { /* ignore */ }
         _process = null;
         var args = BuildArgs(_request!, path, encoder);
         Log?.Invoke("ffmpeg " + args);
         _process = StartProcess(args);
         PumpStderr(_process);
+        var proc = _process;
+        var capture = _capture ?? throw new InvalidOperationException("Захват экрана не готов");
+        var request = _request ?? throw new InvalidOperationException("Запись не подготовлена");
+        _writtenFrames = 0;
+        _uniqueFrames = 0;
+        _pumpCts = new CancellationTokenSource();
+        var fps = QualityProfiles.Get(request.Quality).Fps;
+        var token = _pumpCts.Token;
+        _pumpTask = Task.Run(() => PumpFrames(proc, capture, request.IncludeCursor, fps, token));
         if (await WaitEncoderReadyAsync())
             return true;
+        await StopPumpAsync();
+        try { _process?.Kill(true); } catch { /* ignore */ }
         await DrainStderrAsync();
         Log?.Invoke(_stderr.ToString());
         return false;
+    }
+
+    private async Task StopPumpAsync()
+    {
+        try { _pumpCts?.Cancel(); } catch { /* ignore */ }
+        try { if (_process is { HasExited: false }) _process.Kill(true); } catch { /* ignore */ }
+        var pump = _pumpTask;
+        _pumpTask = null;
+        if (pump != null)
+        {
+            try { await pump.WaitAsync(TimeSpan.FromSeconds(2)); }
+            catch { /* ignore */ }
+        }
+        _pumpCts?.Dispose();
+        _pumpCts = null;
     }
 
     private async Task<bool> WaitEncoderReadyAsync()
